@@ -8,12 +8,14 @@ use tuzelko\yii\keystorage\types\CustomLengthKey;
 use tuzelko\yii\keystorage\types\Ed25519PublicKey;
 use tuzelko\yii\keystorage\types\Ed25519SecretKey;
 use tuzelko\yii\keystorage\types\SodiumSecretboxKey;
+use tuzelko\yii\keystorage\types\SymmetricKey256;
 
 class KeyTypesTest extends TestCase
 {
     public function lengthsProvider(): array
     {
         return [
+            'symmetric 256'    => [new SymmetricKey256(), 32],
             'sodium secretbox'  => [new SodiumSecretboxKey(), 32],
             'ed25519 public'    => [new Ed25519PublicKey(), 32],
             'ed25519 secret'    => [new Ed25519SecretKey(), 64],
@@ -39,6 +41,11 @@ class KeyTypesTest extends TestCase
     {
         $this->expectException(InvalidKeyException::class);
         $type->validate(str_repeat('x', $length + 1));
+    }
+
+    public function testSodiumSecretboxKeyRemainsSymmetricKey256(): void
+    {
+        $this->assertInstanceOf(SymmetricKey256::class, new SodiumSecretboxKey());
     }
 
     public function testHardcodedLengthsMatchSodiumConstants(): void

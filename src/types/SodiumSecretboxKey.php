@@ -3,15 +3,10 @@
 namespace tuzelko\yii\keystorage\types;
 
 /**
- * XSalsa20-Poly1305 secretbox key (sodium_crypto_secretbox).
+ * Legacy name for a 32-byte symmetric key used with sodium_crypto_secretbox.
  *
- * Length is hardcoded (SODIUM_CRYPTO_SECRETBOX_KEYBYTES = 32) so this package
- * does not require ext-sodium just to describe key formats.
+ * @deprecated Use SymmetricKey256 instead.
  */
-class SodiumSecretboxKey extends FixedLengthKey
+class SodiumSecretboxKey extends SymmetricKey256
 {
-    public function length(): int
-    {
-        return 32;
-    }
 }

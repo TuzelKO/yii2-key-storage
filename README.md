@@ -40,7 +40,7 @@ Register the storage in the DI container under the interface, so consumers never
 // config/main.php
 use tuzelko\yii\keystorage\KeyProviderInterface;
 use tuzelko\yii\keystorage\KeyStorage;
-use tuzelko\yii\keystorage\types\SodiumSecretboxKey;
+use tuzelko\yii\keystorage\types\SymmetricKey256;
 
 'container' => [
     'singletons' => [
@@ -48,7 +48,7 @@ use tuzelko\yii\keystorage\types\SodiumSecretboxKey;
             'keys' => [
                 'appCrypto' => [
                     'base64' => getenv('APP_CRYPTO_KEY'),
-                    'type'   => SodiumSecretboxKey::class,
+                    'type'   => SymmetricKey256::class,
                 ],
             ],
         ]),
@@ -74,7 +74,7 @@ Each entry under `keys` is `name => descriptor`. A descriptor has exactly one so
 
 ```php
 'keys' => [
-    'appCrypto'  => ['base64' => getenv('CRYPTO_KEY'),       'type' => SodiumSecretboxKey::class],
+    'appCrypto'  => ['base64' => getenv('CRYPTO_KEY'),       'type' => SymmetricKey256::class],
     'requestSigning' => ['hex'    => getenv('SIGNING_KEY_HEX'),  'type' => Ed25519SecretKey::class],
     'legacyAes'      => ['base64' => getenv('LEGACY_KEY'),       'type' => new CustomLengthKey(16)],
 ],
@@ -84,10 +84,13 @@ Each entry under `keys` is `name => descriptor`. A descriptor has exactly one so
 
 | Type                 | Valid length | For                                                  |
 |----------------------|--------------|------------------------------------------------------|
-| `SodiumSecretboxKey` | 32 bytes     | `sodium_crypto_secretbox` (XSalsa20-Poly1305)        |
+| `SymmetricKey256`    | 32 bytes     | Any 256-bit symmetric key: secretbox, XChaCha20-Poly1305, AES-256-GCM, HMAC-SHA-256 |
+| `SodiumSecretboxKey` | 32 bytes     | Deprecated subclass of `SymmetricKey256`, kept for backward compatibility |
 | `Ed25519PublicKey`   | 32 bytes     | `sodium_crypto_sign` verification                    |
 | `Ed25519SecretKey`   | 64 bytes     | `sodium_crypto_sign` signing                         |
 | `CustomLengthKey(n)` | `n` bytes    | any fixed-length format not shipped with the package |
+
+Existing configurations using `SodiumSecretboxKey` continue to work. Switch to `SymmetricKey256` when convenient; the validation behavior is identical.
 
 ## Custom key types
 
